@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MovieSearch - Find Your Favorite Movies</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #0f0f0f;
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .navbar {
+            background-color: #1a1a1a !important;
+            border-bottom: 2px solid #e50914;
+        }
+        
+        .hero-section {
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), 
+                        url('https://source.unsplash.com/random/1600x900/?cinema') no-repeat center center;
+            background-size: cover;
+            height: 70vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+        
+        .movie-card {
+            background-color: #1a1a1a;
+            border-radius: 10px;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+            margin-bottom: 20px;
+            border: 1px solid #333;
+        }
+        
+        .movie-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 20px rgba(229, 9, 20, 0.2);
+        }
+        
+        .movie-poster {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+        }
+        
+        .movie-info {
+            padding: 15px;
+        }
+        
+        .movie-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #ffffff;
+        }
+        
+        .movie-year {
+            color: #aaaaaa;
+            font-size: 0.9rem;
+        }
+        
+        .rating {
+            color: #ffc107;
+        }
+        
+        .btn-watch {
+            background-color: #e50914;
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 10px;
+            border-radius: 5px;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        
+        .btn-watch:hover {
+            background-color: #b80710;
+            color: white;
+        }
+        
+        .streaming-links {
+            margin-top: 10px;
+        }
+        
+        .streaming-link {
+            display: inline-block;
+            background-color: #333;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 4px;
+            margin-right: 5px;
+            margin-bottom: 5px;
+            font-size: 0.8rem;
+            text-decoration: none;
+        }
+        
+        .streaming-link:hover {
+            background-color: #555;
+            color: white;
+            text-decoration: none;
+        }
+        
+        footer {
+            background-color: #1a1a1a;
+            padding: 30px 0;
+            margin-top: 50px;
+            border-top: 1px solid #333;
+        }
+        
+        .search-box {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .section-title {
+            border-left: 4px solid #e50914;
+            padding-left: 10px;
+            margin: 30px 0 20px 0;
+        }
+        
+        .genre-filter {
+            margin-bottom: 20px;
+        }
+        
+        .genre-btn {
+            background-color: #333;
+            color: white;
+            border: none;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .genre-btn.active, .genre-btn:hover {
+            background-color: #e50914;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-film me-2"></i>MovieSearch
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">Movies</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">TV Shows</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#">Genres</a>
+                    </li>
+                </ul>
+                <form class="d-flex search-box">
+                    <input class="form-control me-2" type="search" id="searchInput" placeholder="Search for movies...">
+                    <button class="btn btn-outline-danger" type="button" id="searchBtn">Search</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <h1 class="display-4 fw-bold">Discover Amazing Movies</h1>
+            <p class="lead">Search, explore, and find where to watch your favorite films</p>
+            <div class="mt-4">
+                <button class="btn btn-danger btn-lg me-2">Popular Movies</button>
+                <button class="btn btn-outline-light btn-lg">Top Rated</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Main Content -->
+    <div class="container my-5">
+        <h2 class="section-title">Browse Movies</h2>
+        
+        <!-- Genre Filters -->
+        <div class="genre-filter">
+            <button class="btn genre-btn active" data-genre="all">All</button>
+            <button class="btn genre-btn" data-genre="action">Action</button>
+            <button class="btn genre-btn" data-genre="comedy">Comedy</button>
+            <button class="btn genre-btn" data-genre="drama">Drama</button>
+            <button class="btn genre-btn" data-genre="sci-fi">Sci-Fi</button>
+            <button class="btn genre-btn" data-genre="horror">Horror</button>
+        </div>
+        
+        <!-- Search Results -->
+        <div id="searchResults" class="row">
+            <!-- Movie cards will be dynamically inserted here -->
+        </div>
+        
+        <!-- Loading Spinner -->
+        <div id="loadingSpinner" class="text-center my-5" style="display: none;">
+            <div class="spinner-border text-danger" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2">Searching for movies...</p>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-4">
+                    <h5><i class="fas fa-film me-2"></i>MovieSearch</h5>
+                    <p>Your ultimate destination for discovering and learning about movies from around the world.</p>
+                </div>
+                <div class="col-md-4">
+                    <h5>Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="text-light">Home</a></li>
+                        <li><a href="#" class="text-light">Movies</a></li>
+                        <li><a href="#" class="text-light">TV Shows</a></li>
+                        <li><a href="#" class="text-light">Genres</a></li>
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5>Legal</h5>
+                    <p>This website provides information about movies and links to legal streaming services. We do not host or distribute any copyrighted content.</p>
+                </div>
+            </div>
+            <hr class="my-4">
+            <div class="text-center">
+                <p>&copy; 2023 MovieSearch. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script>
+        // Sample movie data (in a real app, this would come from an API)
+        const movies = [
+            {
+                id: 1,
+                title: "The Matrix",
+                year: 1999,
+                rating: 8.7,
+                genre: ["action", "sci-fi"],
+                poster: "https://source.unsplash.com/random/300x450/?movie,matrix",
+                description: "A computer hacker learns from mysterious rebels about the true nature of his reality and his role in the war against its controllers.",
+                streaming: ["Netflix", "Amazon Prime", "HBO Max"]
+            },
+            {
+                id: 2,
+                title: "Inception",
+                year: 2010,
+                rating: 8.8,
+                genre: ["action", "sci-fi", "thriller"],
+                poster: "https://source.unsplash.com/random/300x450/?movie,inception",
+                description: "A thief who steals corporate secrets through the use of dream-sharing technology is given the inverse task of planting an idea into the mind of a C.E.O.",
+                streaming: ["Netflix", "Amazon Prime"]
+            },
+            {
+                id: 3,
+                title: "The Shawshank Redemption",
+                year: 1994,
+                rating: 9.3,
+                genre: ["drama"],
+                poster: "https://source.unsplash.com/random/300x450/?movie,prison",
+                description: "Two imprisoned men bond over a number of years, finding solace and eventual redemption through acts of common decency.",
+                streaming: ["Netflix", "Hulu"]
+            },
+            {
+                id: 4,
+                title: "Pulp Fiction",
+                year: 1994,
+                rating: 8.9,
+                genre: ["crime", "drama"],
+                poster: "https://source.unsplash.com/random/300x450/?movie,pulp-fiction",
+                description: "The lives of two mob hitmen, a boxer, a gangster and his wife, and a pair of diner bandits intertwine in four tales of violence and redemption.",
+                streaming: ["Amazon Prime", "HBO Max"]
+            },
+            {
+                id: 5,
+                title: "The Dark Knight",
+                year: 2008,
+                rating: 9.0,
+                genre: ["action", "crime", "drama"],
+                poster: "https://source.unsplash.com/random/300x450/?movie,batman",
+                description: "When the menace known as the Joker wreaks havoc and chaos on the people of Gotham, Batman must accept one of the greatest psychological and physical tests.",
+                streaming: ["Netflix", "Hulu", "HBO Max"]
+            },
+            {
+                id: 6,
+                title: "Forrest Gump",
+                year: 1994,
+                rating: 8.8,
+                genre: ["drama", "romance"],
+                poster: "https://source.unsplash.com/random/300x450/?movie,forrest-gump",
+                description: "The presidencies of Kennedy and Johnson, the Vietnam War, the Watergate scandal and other historical events unfold from the perspective of an Alabama man.",
+                streaming: ["Netflix", "Amazon Prime"]
+            }
+        ];
+
+        // DOM elements
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const searchResults = document.getElementById('searchResults');
+        const loadingSpinner = document.getElementById('loadingSpinner');
+        const genreButtons = document.querySelectorAll('.genre-btn');
+
+        // Display movies function
+        function displayMovies(moviesToDisplay) {
+            searchResults.innerHTML = '';
+            
+            if (moviesToDisplay.length === 0) {
+                searchResults.innerHTML = `
+                    <div class="col-12 text-center py-5">
+                        <i class="fas fa-film fa-3x mb-3 text-muted"></i>
+                        <h3>No movies found</h3>
+                        <p class="text-muted">Try adjusting your search or filter</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            moviesToDisplay.forEach(movie => {
+                const streamingLinks = movie.streaming.map(service => 
+                    `<a href="#" class="streaming-link">${service}</a>`
+                ).join('');
+                
+                const movieCard = `
+                    <div class="col-md-4 col-lg-3">
+                        <div class="movie-card">
+                            <img src="${movie.poster}" class="movie-poster" alt="${movie.title}">
+                            <div class="movie-info">
+                                <div class="movie-title">${movie.title}</div>
+                                <div class="movie-year">${movie.year}</div>
+                                <div class="rating mb-2">
+                                    <i class="fas fa-star"></i> ${movie.rating}/10
+                                </div>
+                                <p class="small text-muted">${movie.description.substring(0, 100)}...</p>
+                                <div class="streaming-links">
+                                    ${streamingLinks}
+                                </div>
+                                <button class="btn-watch mt-2">
+                                    <i class="fas fa-play me-1"></i> Watch Options
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                searchResults.innerHTML += movieCard;
+            });
+        }
+
+        // Search function
+        function searchMovies(query) {
+            loadingSpinner.style.display = 'block';
+            
+            // Simulate API delay
+            setTimeout(() => {
+                const filteredMovies = movies.filter(movie => 
+                    movie.title.toLowerCase().includes(query.toLowerCase()) ||
+                    movie.description.toLowerCase().includes(query.toLowerCase())
+                );
+                
+                displayMovies(filteredMovies);
+                loadingSpinner.style.display = 'none';
+            }, 800);
+        }
+
+        // Filter by genre
+        function filterByGenre(genre) {
+            if (genre === 'all') {
+                displayMovies(movies);
+            } else {
+                const filteredMovies = movies.filter(movie => 
+                    movie.genre.includes(genre)
+                );
+                displayMovies(filteredMovies);
+            }
+        }
+
+        // Event listeners
+        searchBtn.addEventListener('click', () => {
+            const query = searchInput.value.trim();
+            if (query) {
+                searchMovies(query);
+            }
+        });
+
+        searchInput.addEventListener('keyup', (event) => {
+            if (event.key === 'Enter') {
+                const query = searchInput.value.trim();
+                if (query) {
+                    searchMovies(query);
+                }
+            }
+        });
+
+        genreButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                // Remove active class from all buttons
+                genreButtons.forEach(btn => btn.classList.remove('active'));
+                // Add active class to clicked button
+                button.classList.add('active');
+                
+                const genre = button.getAttribute('data-genre');
+                filterByGenre(genre);
+            });
+        });
+
+        // Initialize with all movies
+        displayMovies(movies);
+    </script>
+</body>
+</html>
